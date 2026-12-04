@@ -208,6 +208,18 @@ test('flujo completo: equipo, jugador, inscripción, partida, resultado, estadí
 
   const jugadoresActivos = await peticion('/jugadores');
   assert.equal(jugadoresActivos.cuerpo.datos.some((j) => j.id_jugador === idJugador), true);
+
+  // Tras reactivar el equipo se puede volver a inscribir en el torneo y vuelve
+  // a aparecer en la tabla de posiciones.
+  const reinscripcion = await peticion('/inscripciones', {
+    method: 'POST',
+    body: JSON.stringify({ id_torneo: 1, id_equipo: idEquipo }),
+  });
+  assert.equal(reinscripcion.status, 201);
+  assert.match(reinscripcion.cuerpo.mensaje, /reactivada/i);
+
+  const posicionesReactivado = await peticion('/posiciones?id_torneo=1');
+  assert.equal(posicionesReactivado.cuerpo.datos.some((p) => p.id_equipo === idEquipo), true);
 });
 
 test('crear de nuevo un equipo dado de baja lo reactiva en lugar de duplicarlo', async () => {

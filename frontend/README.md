@@ -22,10 +22,10 @@ Para desarrollar sin Oracle, inicia el backend con `npm run demo` (modo `memory`
 | --- | --- | --- |
 | Inicio | Tarjetas resumen, dona de estados de torneos, barras de puntos, mejores KDA y partidas recientes | `VW_TORNEOS`, `VW_POSICIONES`, `VW_PARTIDAS`, `VW_RANKING_JUGADORES` |
 | Torneos | Alta, edición, baja lógica (sin nombres duplicados) y visualización de `updated_at` | `VW_TORNEOS` / `PRC_GUARDAR_TORNEO` / `PRC_DESACTIVAR_TORNEO` |
-| Equipos | Alta, edición, logo por *drag & drop*, baja lógica y panel de equipos dados de baja con **Reactivar** | `VW_EQUIPOS`, `VW_EQUIPOS_TODOS`, `PRC_GUARDAR_EQUIPO`, `PRC_DESACTIVAR_EQUIPO`, `PRC_REACTIVAR_EQUIPO` |
+| Equipos | Alta, edición, logo por *drag & drop*, baja lógica y tabla con activos e inactivos; los inactivos se reactivan desde la misma tabla o el panel de bajas | `VW_EQUIPOS`, `VW_EQUIPOS_TODOS`, `PRC_GUARDAR_EQUIPO`, `PRC_DESACTIVAR_EQUIPO`, `PRC_REACTIVAR_EQUIPO` |
 | Jugadores | Alta y edición con selector de equipo y logo del club | `VW_JUGADORES` / `PRC_GUARDAR_JUGADOR` |
 | Personajes | Catálogo con alta y edición; imagen por rol o subida propia | `VW_PERSONAJES` / `PRC_GUARDAR_PERSONAJE` / `POST /api/personajes/imagen` |
-| Posiciones | Tabla filtrable por torneo con logos y gráfico de líderes | `VW_POSICIONES` |
+| Posiciones | Tabla filtrable por torneo con logos, gráfico de líderes e inscripción de equipos activos | `VW_POSICIONES` / `PRC_INSCRIBIR_EQUIPO_TORNEO` |
 | Llaves | Bracket por rondas con logos, ganadores y campeón | `VW_PARTIDAS`, `VW_POSICIONES` |
 | Partidas | Creación de enfrentamientos y registro/corrección de marcador | `VW_PARTIDAS` / `PRC_CREAR_PARTIDA` / `PRC_REGISTRAR_RESULTADOS` |
 | Estadísticas | Registro de kills/deaths/assists/MVP y gráficos por partida | `VW_ESTADISTICAS` / `PRC_GUARDAR_ESTADISTICA` |
@@ -90,9 +90,13 @@ No se usan librerías externas: los gráficos son SVG/HTML/CSS generados por
    `vw_posiciones` y los logos.
 7. En **Estadísticas**, guardar una stat y mostrar el ranking/gráficos actualizados.
 8. En **Equipos**, desactivar un equipo y comprobar la cascada de baja lógica.
-   Luego usar **Reactivar** en el panel de bajas: el equipo y sus jugadores vuelven.
-9. Opcional: crear de nuevo un equipo con el mismo nombre y tag que uno dado de
-   baja para ver que se reactiva en lugar de duplicarse.
+   El equipo sigue visible en la tabla como **Inactivo** y en el panel de bajas.
+   Pulsar **↺ Reactivar**: el equipo y sus jugadores vuelven a estar activos.
+9. En **Posiciones**, usar **+ Inscribir equipo** para programar un equipo activo
+   en un torneo; si ya tenía una inscripción dada de baja, se reactiva y vuelve a
+   la tabla de posiciones.
+10. Opcional: crear de nuevo un equipo con el mismo nombre y tag que uno dado de
+    baja para ver que se reactiva en lugar de duplicarse.
 
 ## Publicar el repositorio
 

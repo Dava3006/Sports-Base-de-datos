@@ -85,7 +85,7 @@ El modo `memory` es solo un simulador local. La demostración en vivo debe usar
 6. `Posiciones`: filtrar por torneo → consumo de `vw_posiciones` con logos de equipo.
 7. `Llaves`: bracket por rondas con participantes y ganadores que avanzan → `vw_partidas` + `vw_posiciones`.
 8. `Estadísticas`: guardar una stat → `vw_estadisticas`, `vw_ranking_jugadores` y los gráficos se actualizan.
-9. `Equipos`: desactivar un equipo → cascada de baja lógica; mostrar el panel **Equipos dados de baja** y pulsar **Reactivar**. El equipo y sus jugadores vuelven a aparecer.
+9. `Equipos`: desactivar un equipo → cascada de baja lógica. El equipo permanece en la tabla como **Inactivo**; pulsar **↺ Reactivar** y luego **Posiciones → + Inscribir equipo** para volver a programarlo en un torneo.
 10. `npm run verificar:oracle`: ORA-00942 al intentar consultar tablas base con el usuario de la app.
 
 ## Publicación del repositorio

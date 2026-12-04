@@ -19,7 +19,7 @@
   const estado = {
     seccion: 'inicio',
     torneos: [], equipos: [], equiposTodos: [], jugadores: [], personajes: [],
-    partidas: [], posiciones: [], ranking: [],
+    partidas: [], posiciones: [], ranking: [], filtroPosiciones: '',
   };
 
   const ESTADOS_TORNEO = ['PROGRAMADO', 'EN_CURSO', 'FINALIZADO', 'CANCELADO'];
@@ -186,8 +186,8 @@
     </div>`;
   }
 
-  function tabla(columnas, filas, acciones) {
-    if (!filas.length) return '<div class="tabla-wrap"><div class="vacio">No hay registros para mostrar.</div></div>';
+  function tabla(columnas, filas, acciones, mensajeVacio = 'No hay registros para mostrar.') {
+    if (!filas.length) return `<div class="tabla-wrap"><div class="vacio">${esc(mensajeVacio)}</div></div>`;
     return `<div class="tabla-wrap"><table>
       <thead><tr>${columnas.map((c) => `<th>${esc(c.label)}</th>`).join('')}${acciones ? '<th>Acciones</th>' : ''}</tr></thead>
       <tbody>${filas.map((fila, indice) => `<tr>
@@ -594,7 +594,7 @@
   // Equipos (con logos y panel de bajas)
   // -------------------------------------------------------------------------
   function panelEquiposInactivos() {
-    const inactivos = estado.equiposTodos.filter((equipo) => equipo.is_active === 0);
+    const inactivos = estado.equiposTodos.filter((equipo) => Number(equipo.is_active) === 0);
     if (!inactivos.length) return '';
     return `<div class="panel panel-bajas">
       <div class="panel-titulo">
@@ -613,12 +613,24 @@
   }
 
   function renderEquipos() {
-    const activos = estado.equiposTodos.filter((equipo) => equipo.is_active !== 0);
+    const todos = [...estado.equiposTodos].sort((a, b) => {
+      const activoA = Number(a.is_active) === 0 ? 0 : 1;
+      const activoB = Number(b.is_active) === 0 ? 0 : 1;
+      return activoB - activoA || String(a.nombre || '').localeCompare(String(b.nombre || ''), 'es');
+    });
+    const activos = todos.filter((equipo) => Number(equipo.is_active) !== 0);
+    const inactivos = todos.filter((equipo) => Number(equipo.is_active) === 0);
     const columnas = [
       { key: 'id_equipo', label: 'ID' },
       { key: 'nombre', label: 'Equipo', render: (fila) => equipoCelda(fila) },
       { key: 'tag', label: 'Tag' },
-      { key: 'estado', label: 'Estado', render: () => '<span class="badge bad-SI">Activo</span>' },
+      {
+        key: 'is_active',
+        label: 'Estado',
+        render: (fila) => (Number(fila.is_active) === 0
+          ? '<span class="badge bad-NO">Inactivo</span>'
+          : '<span class="badge bad-SI">Activo</span>'),
+      },
       { key: 'updated_at', label: 'Actualizado', formato: 'fechaHora' },
     ];
 
@@ -629,13 +641,17 @@
     )
       + chipsResumen([
         { etiqueta: 'Activos', valor: activos.length },
-        { etiqueta: 'Dados de baja', valor: estado.equiposTodos.filter((e) => e.is_active === 0).length },
+        { etiqueta: 'Dados de baja', valor: inactivos.length },
         { etiqueta: 'Jugadores', valor: estado.jugadores.length },
       ])
       + panelEquiposInactivos()
-      + tabla(columnas, activos, (fila) => `
-          <button class="btn btn-ghost btn-sm" data-accion="editar" data-id="${fila.id_equipo}">Editar</button>
-          <button class="btn btn-danger btn-sm" data-accion="eliminar" data-id="${fila.id_equipo}">Desactivar</button>`);
+      + tabla(columnas, todos, (fila) => {
+        if (Number(fila.is_active) === 0) {
+          return `<button class="btn btn-primary btn-sm" data-reactivar="${fila.id_equipo}">↺ Reactivar</button>`;
+        }
+        return `<button class="btn btn-ghost btn-sm" data-accion="editar" data-id="${fila.id_equipo}">Editar</button>
+          <button class="btn btn-danger btn-sm" data-accion="eliminar" data-id="${fila.id_equipo}">Desactivar</button>`;
+      }, 'No hay equipos registrados. Usa «+ Nuevo equipo» para crear el primero.');
 
     contenido.querySelector('[data-accion="nuevo"]').onclick = () => {
       abrirFormulario('Nuevo · Equipos', CAMPOS_EQUIPO, {},
@@ -644,7 +660,7 @@
 
     contenido.querySelectorAll('[data-accion="editar"]').forEach((boton) => {
       boton.onclick = () => {
-        const fila = activos.find((equipo) => String(equipo.id_equipo) === String(boton.dataset.id));
+        const fila = todos.find((equipo) => String(equipo.id_equipo) === String(boton.dataset.id));
         abrirFormulario('Editar · Equipos', CAMPOS_EQUIPO, fila,
           (datos) => window.api.actualizar('equipos', boton.dataset.id, datos), 'Equipo actualizado correctamente.');
       };
@@ -743,7 +759,8 @@
     ], datos);
   }
 
-  async function renderPosiciones(idTorneo = '') {
+  async function renderPosiciones(idTorneo = estado.filtroPosiciones || '') {
+    estado.filtroPosiciones = idTorneo;
     const datos = await window.api.listar('posiciones', idTorneo ? { id_torneo: idTorneo } : {});
     const filas = datos.datos;
     const top = filas.slice(0, 8).map((fila) => ({
@@ -755,7 +772,8 @@
 
     contenido.innerHTML = cabecera('Tabla de posiciones',
       'Vista vw_posiciones: inscripciones activas con JOIN de torneos y equipos.',
-      `<div class="filtro"><span>Torneo</span>${selectorTorneos('filtro-torneo')}</div>`)
+      `<div class="filtro"><span>Torneo</span>${selectorTorneos('filtro-torneo')}</div>
+       <button class="btn btn-primary" id="inscribir-equipo">+ Inscribir equipo</button>`)
       + chipsResumen([
         { etiqueta: 'Equipos', valor: filas.length },
         { etiqueta: 'Líder', valor: lider ? lider.tag_equipo || lider.nombre_equipo : '—' },
@@ -769,6 +787,31 @@
 
     document.getElementById('filtro-torneo').value = idTorneo;
     document.getElementById('filtro-torneo').onchange = (evento) => renderPosiciones(evento.target.value);
+
+    document.getElementById('inscribir-equipo').onclick = () => {
+      if (!estado.torneos.length) {
+        toast('Crea un torneo antes de inscribir equipos.', 'error');
+        return;
+      }
+      if (!estado.equipos.length) {
+        toast('No hay equipos activos. Reactívalos en la sección Equipos y vuelve a intentarlo.', 'error');
+        return;
+      }
+      abrirFormulario('Inscribir equipo en torneo', [
+        {
+          name: 'id_torneo', label: 'Torneo', type: 'select', required: true,
+          options: estado.torneos.map((t) => ({ valor: t.id_torneo, texto: t.nombre })),
+          valorPorDefecto: idTorneo || undefined,
+        },
+        {
+          name: 'id_equipo', label: 'Equipo activo', type: 'select', required: true,
+          options: estado.equipos.map((e) => ({ valor: e.id_equipo, texto: `${e.nombre} (${e.tag})` })),
+        },
+      ], {}, async (valores) => {
+        estado.filtroPosiciones = String(valores.id_torneo);
+        return window.api.inscribir(valores);
+      }, 'Equipo inscrito correctamente.');
+    };
   }
 
   // -------------------------------------------------------------------------
@@ -805,6 +848,14 @@
     document.getElementById('filtro-torneo').value = idTorneo;
     document.getElementById('filtro-torneo').onchange = (evento) => renderPartidas(evento.target.value);
     document.getElementById('nueva-partida').onclick = () => {
+      if (!estado.torneos.length) {
+        toast('Crea un torneo antes de programar partidas.', 'error');
+        return;
+      }
+      if (estado.equipos.length < 2) {
+        toast('Necesitas al menos dos equipos activos. Reactívalos en la sección Equipos.', 'error');
+        return;
+      }
       abrirFormulario('Nueva partida', [
         { name: 'id_torneo', label: 'Torneo', type: 'select', required: true, options: estado.torneos.map((t) => ({ valor: t.id_torneo, texto: t.nombre })) },
         { name: 'id_equipo_local', label: 'Equipo local', type: 'select', required: true, options: estado.equipos.map((e) => ({ valor: e.id_equipo, texto: `${e.nombre} (${e.tag})` })) },
@@ -1111,7 +1162,7 @@
       case 'equipos': return renderEquipos();
       case 'torneos': case 'jugadores': case 'personajes':
         return renderCRUD(estado.seccion);
-      case 'posiciones': return renderPosiciones();
+      case 'posiciones': return renderPosiciones(estado.filtroPosiciones);
       case 'llaves': return renderLlaves();
       case 'partidas': return renderPartidas();
       case 'estadisticas': return renderEstadisticas();
