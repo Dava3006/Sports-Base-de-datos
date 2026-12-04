@@ -6,11 +6,11 @@ Implementación Full-Stack conectada a Oracle con arquitectura de menor privileg
 
 | Entregable | Ubicación | Estado |
 | --- | --- | --- |
-| 1. Presentación ejecutiva (.pptx) | `presentacion/presentacion.pptx` | Listo (14 diapositivas con notas del ponente). |
+| 1. Presentación ejecutiva (.pptx) | `presentacion/proyecto.TDB.videojuegos.pptx` | Listo (10 diapositivas con notas del ponente). |
 | 2. DER (PDF / imagen) | `der/der.pdf`, `der/der.png`, `der/der.svg`, `der/der.mmd` | Listo. |
 | 3. Scripts SQL / PL-SQL ordenados | `proyecto.tdb.videojuegos_1471.sql` (script oficial único) y `database/01_tablas.sql` … `06_datos_prueba.sql` (versión modular) | Listo (+ `00_limpieza.sql`, `07_verificacion.sql` y `08_sinonimos.sql`). |
-| 4. Repositorio Git del Backend | `backend/` | Publicado en el monorepo. |
-| 5. Repositorio Git del Frontend | `frontend/` | Publicado en el monorepo. |
+| 4. Repositorio Git del Backend | [`backend/`](https://github.com/Dava3006/Sports-Base-de-datos/tree/master/backend) | Publicado en el monorepo. |
+| 5. Repositorio Git del Frontend | [`frontend/`](https://github.com/Dava3006/Sports-Base-de-datos/tree/master/frontend) | Publicado en el monorepo. |
 
 Todo el proyecto se versiona en un único repositorio Git (ver
 [Publicación del repositorio](#publicación-del-repositorio)).
