@@ -57,7 +57,16 @@ class OracleDriver {
       const result = await conn.execute(sql, binds, {
         outFormat: this.oracledb.OUT_FORMAT_OBJECT,
       });
-      return result.rows || [];
+      // Oracle devuelve los nombres de columna en mayúsculas; el frontend y el
+      // driver en memoria usan minúsculas. Normalizamos aquí para que ambos
+      // modos expongan exactamente la misma forma de datos.
+      return (result.rows || []).map((fila) => {
+        const normalizada = {};
+        for (const [clave, valor] of Object.entries(fila)) {
+          normalizada[clave.toLowerCase()] = valor;
+        }
+        return normalizada;
+      });
     } finally {
       await conn.close();
     }

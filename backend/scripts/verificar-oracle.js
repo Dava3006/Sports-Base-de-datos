@@ -79,14 +79,14 @@ async function main() {
     // El procedimiento anterior solo actualiza un id inexistente (0 filas), no inserta datos.
 
     const invalidos = await connection.execute(
-      "SELECT object_name FROM all_errors WHERE owner = SYS_CONTEXT('USERENV','CURRENT_SCHEMA')",
+      "SELECT name FROM all_errors WHERE owner = SYS_CONTEXT('USERENV','CURRENT_SCHEMA')",
       {},
       { outFormat: oracledb.OUT_FORMAT_OBJECT }
     );
     if (invalidos.rows.length === 0) {
       console.log('[OK] No se detectaron objetos propios con errores de compilación.');
     } else {
-      console.log(`[FALLO] Objetos con errores: ${invalidos.rows.map((r) => r.OBJECT_NAME).join(', ')}`);
+      console.log(`[FALLO] Objetos con errores: ${invalidos.rows.map((r) => r.NAME).join(', ')}`);
       process.exitCode = 1;
     }
   } finally {
