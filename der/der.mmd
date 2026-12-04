@@ -1,0 +1,96 @@
+%% Diagrama Entidad-Relación - Proyecto Final TBD (Gestión de torneos de esports)
+%% Fuente editable. Renderizar con: mmdc -i der.mmd -o der.svg -s 3 -b white
+erDiagram
+    direction TB
+
+    TORNEOS {
+        NUMBER id_torneo PK
+        VARCHAR2 nombre
+        VARCHAR2 videojuego
+        DATE fecha_inicio
+        VARCHAR2 estado "PROGRAMADO|EN_CURSO|FINALIZADO|CANCELADO"
+        VARCHAR2 premio
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+        NUMBER is_active
+    }
+
+    EQUIPOS {
+        NUMBER id_equipo PK
+        VARCHAR2 nombre UK
+        VARCHAR2 tag UK
+        VARCHAR2 logo_url
+        DATE fecha_registro
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+        NUMBER is_active
+    }
+
+    JUGADORES {
+        NUMBER id_jugador PK
+        VARCHAR2 nickname UK
+        VARCHAR2 rol_principal
+        NUMBER id_equipo FK
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+        NUMBER is_active
+    }
+
+    PERSONAJES {
+        NUMBER id_personaje PK
+        VARCHAR2 nombre UK
+        VARCHAR2 clase_rol
+        VARCHAR2 imagen_url
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+        NUMBER is_active
+    }
+
+    INSCRIPCIONES_TORNEO {
+        NUMBER id_torneo PK_FK
+        NUMBER id_equipo PK_FK
+        NUMBER puntos_tabla
+        NUMBER victorias
+        NUMBER derrotas
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+        NUMBER is_active
+    }
+
+    PARTIDAS {
+        NUMBER id_partida PK
+        NUMBER id_torneo FK
+        NUMBER id_equipo_local FK
+        NUMBER id_equipo_visitante FK
+        VARCHAR2 ronda
+        NUMBER puntos_local
+        NUMBER puntos_visitante
+        NUMBER id_ganador FK
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+        NUMBER is_active
+    }
+
+    ESTADISTICA_PARTIDA {
+        NUMBER id_estadistica PK
+        NUMBER id_partida FK
+        NUMBER id_jugador FK
+        NUMBER id_personaje FK
+        NUMBER kills
+        NUMBER deaths
+        NUMBER assists
+        NUMBER mvp
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+        NUMBER is_active
+    }
+
+    TORNEOS          ||--o{ INSCRIPCIONES_TORNEO  : "un torneo tiene muchas inscripciones"
+    EQUIPOS          ||--o{ INSCRIPCIONES_TORNEO  : "un equipo participa en muchos torneos"
+    EQUIPOS          ||--o{ JUGADORES             : "un equipo tiene muchos jugadores"
+    TORNEOS          ||--o{ PARTIDAS              : "un torneo tiene muchas partidas"
+    EQUIPOS          ||--o{ PARTIDAS              : "equipo local / visitante"
+    EQUIPOS          |o--o{ PARTIDAS              : "equipo ganador (opcional)"
+    PARTIDAS         ||--o{ ESTADISTICA_PARTIDA   : "una partida tiene muchas estadísticas"
+    JUGADORES        ||--o{ ESTADISTICA_PARTIDA   : "un jugador genera estadísticas"
+    PERSONAJES       ||--o{ ESTADISTICA_PARTIDA   : "un personaje se usa en estadísticas"

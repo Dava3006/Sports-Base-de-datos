@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Logo Eclipse Club">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#231a09"/>
+      <stop offset="1" stop-color="#0f0b06"/>
+    </linearGradient>
+    <linearGradient id="acc" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbbf24"/>
+      <stop offset="1" stop-color="#fb923c"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="26" fill="url(#bg)"/>
+  <rect x="1.5" y="1.5" width="117" height="117" rx="24.5" fill="none" stroke="#4a3a17"/>
+  <circle cx="60" cy="50" r="23" fill="url(#acc)" opacity=".85"/>
+  <circle cx="69" cy="45" r="19" fill="#140f08"/>
+  <circle cx="60" cy="50" r="23" fill="none" stroke="#fde68a" stroke-width="1.5" opacity=".8"/>
+  <path d="M32 50 38 47 38 53Z" fill="#fde68a" opacity=".8"/>
+  <path d="M88 50 82 47 82 53Z" fill="#fde68a" opacity=".8"/>
+  <circle cx="52" cy="42" r="1.6" fill="#fff7ed"/>
+  <circle cx="62" cy="38" r="1.2" fill="#fff7ed"/>
+  <text x="60" y="100" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="800" letter-spacing="3" fill="#fff7e6">ECL</text>
+</svg>

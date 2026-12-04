@@ -1,0 +1,13 @@
+{
+  "name": "tbd-videojuegos-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interfaz web Full-Stack del proyecto final TBD. Consume únicamente la API del backend, que a su vez usa vistas y procedimientos de Oracle.",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

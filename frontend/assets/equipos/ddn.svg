@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Logo Dragones del Norte">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#101c2e"/>
+      <stop offset="1" stop-color="#07101d"/>
+    </linearGradient>
+    <linearGradient id="acc" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5eead4"/>
+      <stop offset="1" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="26" fill="url(#bg)"/>
+  <rect x="1.5" y="1.5" width="117" height="117" rx="24.5" fill="none" stroke="#2b4058"/>
+  <path d="M60 22 82 34 76 58 60 72 44 58 38 34Z" fill="url(#acc)" opacity=".12"/>
+  <path d="M40 40 54 31 49 50 42 46Z" fill="url(#acc)"/>
+  <path d="M80 40 66 31 71 50 78 46Z" fill="url(#acc)"/>
+  <path d="M60 28 76 38 71 57 60 66 49 57 44 38Z" fill="none" stroke="url(#acc)" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="54" cy="48" r="2.6" fill="#5eead4"/>
+  <circle cx="66" cy="48" r="2.6" fill="#5eead4"/>
+  <path d="M52 57 60 63 68 57" fill="none" stroke="#5eead4" stroke-width="3" stroke-linecap="round"/>
+  <text x="60" y="100" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="800" letter-spacing="3" fill="#e8edf6">DDN</text>
+</svg>

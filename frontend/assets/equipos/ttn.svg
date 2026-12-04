@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Logo Titanes Gaming">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#171331"/>
+      <stop offset="1" stop-color="#0b0a1b"/>
+    </linearGradient>
+    <linearGradient id="acc" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a78bfa"/>
+      <stop offset="1" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="26" fill="url(#bg)"/>
+  <rect x="1.5" y="1.5" width="117" height="117" rx="24.5" fill="none" stroke="#332c5c"/>
+  <path d="M38 34 60 22 82 34 82 50 60 62 38 50Z" fill="url(#acc)" opacity=".14"/>
+  <path d="M38 34 60 22 82 34 82 50 60 62 38 50Z" fill="none" stroke="url(#acc)" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M46 42 54 47 54 56 46 51Z" fill="#c4b5fd"/>
+  <path d="M74 42 66 47 66 56 74 51Z" fill="#c4b5fd"/>
+  <path d="M52 60 60 66 68 60" fill="none" stroke="#7dd3fc" stroke-width="3" stroke-linecap="round"/>
+  <path d="M30 66 42 62 42 74 34 78Z" fill="url(#acc)" opacity=".6"/>
+  <path d="M90 66 78 62 78 74 86 78Z" fill="url(#acc)" opacity=".6"/>
+  <text x="60" y="100" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="800" letter-spacing="3" fill="#e8edf6">TTN</text>
+</svg>

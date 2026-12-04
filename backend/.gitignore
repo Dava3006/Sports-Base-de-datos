@@ -1,0 +1,16 @@
+node_modules/
+.env
+.env.*
+!.env.example
+npm-debug.log*
+*.log
+coverage/
+wallet/
+Wallet/
+*.jks
+*.p12
+*.ewallet*
+.DS_Store
+
+# Logos subidos en tiempo de ejecución (los de ejemplo viven en frontend/assets/equipos).
+uploads/

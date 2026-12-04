@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Logo Nova Syndicate">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1d1030"/>
+      <stop offset="1" stop-color="#0c0718"/>
+    </linearGradient>
+    <linearGradient id="acc" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e879f9"/>
+      <stop offset="1" stop-color="#818cf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="26" fill="url(#bg)"/>
+  <rect x="1.5" y="1.5" width="117" height="117" rx="24.5" fill="none" stroke="#3d2a5c"/>
+  <path d="M60 20 67 43 90 50 67 57 60 80 53 57 30 50 53 43Z" fill="url(#acc)"/>
+  <path d="M60 34 64 47 77 50 64 53 60 66 56 53 43 50 56 47Z" fill="#120a20" opacity=".68"/>
+  <circle cx="60" cy="50" r="4" fill="#f5d0fe"/>
+  <circle cx="34" cy="34" r="1.8" fill="#e879f9" opacity=".8"/>
+  <circle cx="88" cy="38" r="1.4" fill="#a5b4fc" opacity=".9"/>
+  <circle cx="83" cy="72" r="1.6" fill="#e879f9" opacity=".6"/>
+  <text x="60" y="101" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="800" letter-spacing="3" fill="#f5f3ff">NVS</text>
+</svg>

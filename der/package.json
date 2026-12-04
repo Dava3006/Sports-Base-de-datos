@@ -1,0 +1,13 @@
+{
+  "name": "tbd-der",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Generador del Diagrama Entidad-Relación del proyecto final TBD.",
+  "scripts": {
+    "generar": "node generar_der.js"
+  },
+  "devDependencies": {
+    "pdfkit": "^0.17.2",
+    "sharp": "^0.35.5"
+  }
+}

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="Logo TBD Esports">
+  <defs>
+    <linearGradient id="fondo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d1626"/>
+      <stop offset="1" stop-color="#060a12"/>
+    </linearGradient>
+    <linearGradient id="neon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5eead4"/>
+      <stop offset="0.55" stop-color="#38bdf8"/>
+      <stop offset="1" stop-color="#a78bfa"/>
+    </linearGradient>
+    <linearGradient id="neonSuave" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7dd3fc"/>
+      <stop offset="1" stop-color="#34d399"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="38%" r="60%">
+      <stop offset="0" stop-color="#5eead4" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#5eead4" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="brillo" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="3.2" result="desenfoque"/>
+      <feMerge>
+        <feMergeNode in="desenfoque"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Fondo -->
+  <rect x="0" y="0" width="256" height="256" rx="52" fill="url(#fondo)"/>
+  <rect x="0.75" y="0.75" width="254.5" height="254.5" rx="51.5" fill="none" stroke="#263449" stroke-width="1.5"/>
+  <circle cx="128" cy="104" r="96" fill="url(#halo)"/>
+
+  <!-- Escudo exterior -->
+  <path d="M128 22 L216 58 V128 C216 178 178 212 128 234 C78 212 40 178 40 128 V58 Z"
+        fill="#0a1220" stroke="url(#neon)" stroke-width="5" stroke-linejoin="round" filter="url(#brillo)"/>
+  <path d="M128 36 L202 67 V127 C202 169 170 199 128 218 C86 199 54 169 54 127 V67 Z"
+        fill="none" stroke="#24344a" stroke-width="1.6"/>
+
+  <!-- Rayo detrás del texto -->
+  <path d="M146 58 L104 132 H130 L112 190 L162 108 H134 Z"
+        fill="url(#neonSuave)" opacity="0.16"/>
+
+  <!-- Estrellas decorativas -->
+  <path d="M74 92 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3 Z" fill="#5eead4" opacity="0.7"/>
+  <path d="M182 92 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3 Z" fill="#a78bfa" opacity="0.7"/>
+
+  <!-- Monograma TBD -->
+  <text x="128" y="152" text-anchor="middle"
+        font-family="'Segoe UI', Arial, sans-serif" font-size="60" font-weight="900"
+        letter-spacing="2" fill="url(#neon)" filter="url(#brillo)">TBD</text>
+
+  <!-- Línea y subtítulo -->
+  <rect x="88" y="170" width="80" height="2.5" rx="1.25" fill="url(#neon)" opacity="0.8"/>
+  <text x="128" y="196" text-anchor="middle"
+        font-family="'Segoe UI', Arial, sans-serif" font-size="13" font-weight="700"
+        letter-spacing="5" fill="#8b9bb4">ESPORTS</text>
+</svg>

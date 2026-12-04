@@ -1,0 +1,25 @@
+{
+  "name": "tbd-videojuegos-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API REST Full-Stack para el proyecto final de TBD. Consume exclusivamente vistas y procedimientos de Oracle con el usuario restringido tbd_proyecto_final.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "demo": "node server.js --memory",
+    "dev": "node --watch server.js",
+    "test": "node --test",
+    "verificar:oracle": "node scripts/verificar-oracle.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0"
+  },
+  "optionalDependencies": {
+    "oracledb": "^26.0.0"
+  }
+}

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Logo Valkirias Pro">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#24102a"/>
+      <stop offset="1" stop-color="#0d0716"/>
+    </linearGradient>
+    <linearGradient id="acc" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f472b6"/>
+      <stop offset="1" stop-color="#22d3ee"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="26" fill="url(#bg)"/>
+  <rect x="1.5" y="1.5" width="117" height="117" rx="24.5" fill="none" stroke="#452a52"/>
+  <path d="M60 24 70 42 60 62 50 42Z" fill="url(#acc)"/>
+  <path d="M48 42 26 34 40 56 52 54Z" fill="url(#acc)" opacity=".72"/>
+  <path d="M72 42 94 34 80 56 68 54Z" fill="url(#acc)" opacity=".72"/>
+  <path d="M50 60 60 72 70 60" fill="none" stroke="#f9a8d4" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="60" cy="40" r="3" fill="#0d0716"/>
+  <path d="M54 78 60 84 66 78" fill="none" stroke="#67e8f9" stroke-width="2.5" stroke-linecap="round"/>
+  <text x="60" y="103" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="800" letter-spacing="3" fill="#fdf2f8">VLK</text>
+</svg>

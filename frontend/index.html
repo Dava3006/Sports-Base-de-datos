@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TBD Esports · Gestión de torneos</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <img class="brand-logo" src="assets/logo.png" alt="Logo TBD Esports" />
+        <div>
+          <strong>ESPORTS</strong>
+          <span>Gestor de torneos</span>
+        </div>
+      </div>
+
+      <nav class="nav" id="nav">
+        <button class="nav-item active" data-seccion="inicio"><span>◈</span> Inicio</button>
+        <p class="nav-grupo">CATÁLOGOS</p>
+        <button class="nav-item" data-seccion="torneos"><span>♟</span> Torneos</button>
+        <button class="nav-item" data-seccion="equipos"><span>⛨</span> Equipos</button>
+        <button class="nav-item" data-seccion="jugadores"><span>☗</span> Jugadores</button>
+        <button class="nav-item" data-seccion="personajes"><span>✦</span> Personajes</button>
+        <p class="nav-grupo">COMPETENCIA</p>
+        <button class="nav-item" data-seccion="posiciones"><span>▤</span> Posiciones</button>
+        <button class="nav-item" data-seccion="llaves"><span>⊞</span> Llaves</button>
+        <button class="nav-item" data-seccion="partidas"><span>⚔</span> Partidas</button>
+        <button class="nav-item" data-seccion="estadisticas"><span>◉</span> Estadísticas</button>
+        <button class="nav-item" data-seccion="ranking"><span>★</span> Ranking</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="link-button" id="btn-config">⚙ Configurar API</button>
+        <small id="api-base-label"></small>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">PROYECTO FINAL · BASE DE DATOS ORACLE</p>
+          <h1 id="titulo-seccion">Inicio</h1>
+        </div>
+        <div class="topbar-right">
+          <div class="health" id="health-badge"><span class="punto"></span> Conectando…</div>
+          <button class="btn btn-ghost" id="btn-recargar">↻ Actualizar</button>
+        </div>
+      </header>
+
+      <section id="contenido" class="contenido">
+        <div class="loading">Cargando datos…</div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal hidden" id="modal" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="modal-titulo"></h2>
+        <button class="icon-button" id="modal-cerrar" aria-label="Cerrar">✕</button>
+      </div>
+      <form id="modal-form" class="modal-body"></form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
