@@ -8,7 +8,7 @@ Implementación Full-Stack conectada a Oracle con arquitectura de menor privileg
 | --- | --- | --- |
 | 1. Presentación ejecutiva (.pptx) | `presentacion/presentacion.pptx` | Listo (14 diapositivas con notas del ponente). |
 | 2. DER (PDF / imagen) | `der/der.pdf`, `der/der.png`, `der/der.svg`, `der/der.mmd` | Listo. |
-| 3. Scripts SQL / PL-SQL ordenados | `database/01_tablas.sql` … `06_datos_prueba.sql` | Listo (+ `00_limpieza.sql` y `07_verificacion.sql`). |
+| 3. Scripts SQL / PL-SQL ordenados | `proyecto.tdb.videojuegos_1471.sql` (script oficial único) y `database/01_tablas.sql` … `06_datos_prueba.sql` (versión modular) | Listo (+ `00_limpieza.sql`, `07_verificacion.sql` y `08_sinonimos.sql`). |
 | 4. Repositorio Git del Backend | `backend/` (repo Git propio) | Listo; pendiente de `git remote add origin` y `push`. |
 | 5. Repositorio Git del Frontend | `frontend/` (repo Git propio) | Listo; pendiente de `git remote add origin` y `push`. |
 
@@ -25,8 +25,15 @@ Implementación Full-Stack conectada a Oracle con arquitectura de menor privileg
 
 ## Arranque rápido (demostración contra Oracle)
 
-1. Ejecutar los scripts en orden como propietario del esquema:
-   `database/00_limpieza.sql` (recomendado si ya existían objetos) → `01` → `02` → `03` → `04` → `05` → `06` → `07` (verificación opcional).
+1. Crear la base de datos. **Opción recomendada (script oficial único):**
+   conectar como propietario `TBD_OWNER` y ejecutar
+   `@proyecto.tdb.videojuegos_1471.sql`. Ese archivo incluye limpieza, tablas,
+   vistas, procedimientos, triggers, datos de prueba, usuario restringido,
+   sinónimos y verificación.
+
+   **Opción modular** (mismo resultado, para revisión por archivos):
+   `database/00_limpieza.sql` → `01` → `02` → `03` → `04` → `05` → `06` → `07`
+   (verificación) → `08` (sinónimos, ejecutar como SYSDBA/SYSTEM en el PDB).
 2. Backend:
    ```bash
    cd backend
@@ -76,14 +83,19 @@ El modo `memory` es solo un simulador local. La demostración en vivo debe usar
 7. `Equipos`: desactivar un equipo → cascada de baja lógica; mostrar el panel **Equipos dados de baja** y pulsar **Reactivar**. El equipo y sus jugadores vuelven a aparecer.
 8. `npm run verificar:oracle`: ORA-00942 al intentar consultar tablas base con el usuario de la app.
 
-## Publicación de repositorios
+## Publicación del repositorio
 
-Cada carpeta (`backend`, `frontend`, `database`, `der`, `presentacion`) ya tiene commit inicial en `main`.
-Para obtener los enlaces finales:
+El proyecto se publica como un único repositorio Git:
+
+- **Repositorio:** https://github.com/Dava3006/Sports-Base-de-datos
+- **Rama:** `master`
+- **Contenido:** `backend/`, `frontend/`, `database/`, `der/`, `presentacion/`
+  y el script oficial `proyecto.tdb.videojuegos_1471.sql`.
+
+Para publicar cambios:
 
 ```bash
-git remote add origin https://github.com/<tu-usuario>/<nombre-repo>.git
-git push -u origin main
+git add -A
+git commit -m "Actualiza script oficial de base de datos"
+git push origin master
 ```
-
-Reemplaza `<tu-usuario>` y `<nombre-repo>` por tus datos y pega las URLs en la entrega.

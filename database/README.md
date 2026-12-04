@@ -1,5 +1,11 @@
 # Scripts SQL / PL-SQL del proyecto
 
+> **Script oficial único:** el proyecto se instala con
+> `../proyecto.tdb.videojuegos_1471.sql`, que reúne tablas, vistas,
+> procedimientos, triggers, datos, permisos, sinónimos y verificación.
+> Los archivos `00_*.sql` … `08_*.sql` de esta carpeta son la versión modular
+> para revisión y mantenimiento; ambos producen el mismo esquema.
+
 Organizados por orden de ejecución, tal como pide el entregable 3.
 
 | Orden | Archivo | Contenido |
@@ -12,6 +18,7 @@ Organizados por orden de ejecución, tal como pide el entregable 3.
 | 5 | `05_usuarios_permisos.sql` | Usuario `tbd_proyecto_final`: solo vistas y procedimientos. |
 | 6 | `06_datos_prueba.sql` | Datos semilla para la demo, con logos locales y un equipo dado de baja. |
 | 7 (opcional) | `07_verificacion.sql` | Consultas de comprobación de objetos, permisos, triggers y reactivación. |
+| 8 (opcional) | `08_sinonimos.sql` | Sinónimos privados de `tbd_proyecto_final` cuando el dueño es `TBD_OWNER`. |
 
 ## Ejecución
 
@@ -26,6 +33,7 @@ En SQL*Plus / SQL Developer, conectado como el propietario del esquema:
 @05_usuarios_permisos.sql
 @06_datos_prueba.sql
 @07_verificacion.sql
+@08_sinonimos.sql   -- ejecutar como SYSDBA/SYSTEM en el PDB
 ```
 
 `00_limpieza.sql` es opcional en una base vacía, pero conviene ejecutarlo si ya
