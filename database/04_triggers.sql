@@ -126,6 +126,25 @@ BEGIN
 END;
 /
 
+-- Regla de negocio: al eliminar (baja lógica) un torneo se desactivan sus
+-- inscripciones y partidas. El trigger de partidas desactiva sus estadísticas.
+CREATE OR REPLACE TRIGGER trg_torneos_cascade_inactive
+AFTER UPDATE OF is_active ON torneos
+FOR EACH ROW
+WHEN (OLD.is_active = 1 AND NEW.is_active = 0)
+BEGIN
+    UPDATE inscripciones_torneo
+       SET is_active = 0
+     WHERE id_torneo = :NEW.id_torneo
+       AND is_active = 1;
+
+    UPDATE partidas
+       SET is_active = 0
+     WHERE id_torneo = :NEW.id_torneo
+       AND is_active = 1;
+END;
+/
+
 -- Regla de negocio: al desactivar una partida se desactivan sus estadísticas.
 CREATE OR REPLACE TRIGGER trg_partidas_cascade_inactive
 AFTER UPDATE OF is_active ON partidas

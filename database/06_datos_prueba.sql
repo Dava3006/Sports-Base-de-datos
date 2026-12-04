@@ -39,14 +39,14 @@ INSERT INTO jugadores (nickname, rol_principal, id_equipo) VALUES ('Zero', 'Tanq
 INSERT INTO jugadores (nickname, rol_principal, id_equipo) VALUES ('Astro', 'Soporte', 4);
 INSERT INTO jugadores (nickname, rol_principal, id_equipo) VALUES ('Rift', 'Mid', NULL);
 
--- Personajes
-INSERT INTO personajes (nombre, clase_rol, imagen_url) VALUES ('Jett', 'Duelista', 'https://ejemplo.com/personajes/jett.png');
-INSERT INTO personajes (nombre, clase_rol, imagen_url) VALUES ('Omen', 'Controlador', 'https://ejemplo.com/personajes/omen.png');
-INSERT INTO personajes (nombre, clase_rol, imagen_url) VALUES ('Sova', 'Iniciador', 'https://ejemplo.com/personajes/sova.png');
-INSERT INTO personajes (nombre, clase_rol, imagen_url) VALUES ('Cypher', 'Centinela', 'https://ejemplo.com/personajes/cypher.png');
-INSERT INTO personajes (nombre, clase_rol, imagen_url) VALUES ('Reinhardt', 'Tanque', 'https://ejemplo.com/personajes/reinhardt.png');
-INSERT INTO personajes (nombre, clase_rol, imagen_url) VALUES ('Mercy', 'Soporte', 'https://ejemplo.com/personajes/mercy.png');
-INSERT INTO personajes (nombre, clase_rol, imagen_url) VALUES ('Ahri', 'Mago', 'https://ejemplo.com/personajes/ahri.png');
+-- Personajes (imagen local según su rol, incluida en frontend/assets/personajes)
+INSERT INTO personajes (nombre, clase_rol, imagen_url) VALUES ('Jett', 'Duelista', 'assets/personajes/duelista.svg');
+INSERT INTO personajes (nombre, clase_rol, imagen_url) VALUES ('Omen', 'Controlador', 'assets/personajes/controlador.svg');
+INSERT INTO personajes (nombre, clase_rol, imagen_url) VALUES ('Sova', 'Iniciador', 'assets/personajes/iniciador.svg');
+INSERT INTO personajes (nombre, clase_rol, imagen_url) VALUES ('Cypher', 'Centinela', 'assets/personajes/centinela.svg');
+INSERT INTO personajes (nombre, clase_rol, imagen_url) VALUES ('Reinhardt', 'Tanque', 'assets/personajes/tanque.svg');
+INSERT INTO personajes (nombre, clase_rol, imagen_url) VALUES ('Mercy', 'Soporte', 'assets/personajes/soporte.svg');
+INSERT INTO personajes (nombre, clase_rol, imagen_url) VALUES ('Ahri', 'Mago', 'assets/personajes/mago.svg');
 
 -- Inscripciones (deben existir antes que las partidas por el trigger de validación)
 INSERT INTO inscripciones_torneo (id_torneo, id_equipo, puntos_tabla, victorias, derrotas) VALUES (1, 1, 6, 2, 0);

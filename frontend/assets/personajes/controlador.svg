@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Imagen del rol Controlador">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1b1230"/>
+      <stop offset="1" stop-color="#0a0716"/>
+    </linearGradient>
+    <radialGradient id="acc" cx="50%" cy="42%" r="60%">
+      <stop offset="0" stop-color="#e9d5ff"/>
+      <stop offset="1" stop-color="#a855f7"/>
+    </radialGradient>
+  </defs>
+  <rect width="120" height="120" rx="26" fill="url(#bg)"/>
+  <rect x="1.5" y="1.5" width="117" height="117" rx="24.5" fill="none" stroke="#32214f"/>
+  <circle cx="60" cy="56" r="19" fill="url(#acc)" opacity=".9"/>
+  <circle cx="60" cy="56" r="29" fill="none" stroke="#c084fc" stroke-width="2" opacity=".6"/>
+  <ellipse cx="60" cy="56" rx="34" ry="13" fill="none" stroke="#c084fc" stroke-width="2" opacity=".45" transform="rotate(-24 60 56)"/>
+  <ellipse cx="60" cy="56" rx="34" ry="13" fill="none" stroke="#c084fc" stroke-width="2" opacity=".45" transform="rotate(24 60 56)"/>
+  <text x="60" y="103" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="800" letter-spacing="1.5" fill="#e9d5ff">CONTROLADOR</text>
+</svg>

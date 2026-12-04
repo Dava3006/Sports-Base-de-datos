@@ -5,7 +5,8 @@
 -- Son el único mecanismo de escritura permitido al usuario de la aplicación.
 -- ============================================================================
 
--- Crear o actualizar torneo
+-- Crear o actualizar torneo. No permite dos torneos activos con el mismo
+-- nombre (comparación sin distinguir mayúsculas ni espacios).
 CREATE OR REPLACE PROCEDURE prc_guardar_torneo (
     p_id_torneo    IN  NUMBER,
     p_nombre       IN  VARCHAR2,
@@ -16,30 +17,82 @@ CREATE OR REPLACE PROCEDURE prc_guardar_torneo (
     p_id_generado  OUT NUMBER,
     p_mensaje      OUT VARCHAR2
 ) AS
+    v_nombre      VARCHAR2(4000);
+    v_videojuego  VARCHAR2(4000);
+    v_estado      VARCHAR2(4000);
+    v_premio      VARCHAR2(4000);
+    v_duplicados  NUMBER;
 BEGIN
+    v_nombre     := TRIM(p_nombre);
+    v_videojuego := TRIM(p_videojuego);
+    v_estado     := UPPER(TRIM(p_estado));
+    v_premio     := TRIM(p_premio);
+
+    IF v_nombre IS NULL OR LENGTH(v_nombre) < 3 OR LENGTH(v_nombre) > 100 THEN
+        RAISE_APPLICATION_ERROR(-20060, 'El nombre del torneo debe tener entre 3 y 100 caracteres.');
+    END IF;
+    IF v_videojuego IS NULL OR LENGTH(v_videojuego) < 2 OR LENGTH(v_videojuego) > 100 THEN
+        RAISE_APPLICATION_ERROR(-20061, 'El videojuego debe tener entre 2 y 100 caracteres.');
+    END IF;
+    IF p_fecha_inicio IS NULL THEN
+        RAISE_APPLICATION_ERROR(-20062, 'La fecha de inicio es obligatoria.');
+    END IF;
+    IF v_estado NOT IN ('PROGRAMADO', 'EN_CURSO', 'FINALIZADO', 'CANCELADO') THEN
+        RAISE_APPLICATION_ERROR(-20063, 'Estado de torneo inválido.');
+    END IF;
+    IF v_premio IS NULL OR LENGTH(v_premio) < 2 OR LENGTH(v_premio) > 100 THEN
+        RAISE_APPLICATION_ERROR(-20064, 'El premio debe tener entre 2 y 100 caracteres.');
+    END IF;
+
+    -- Regla de negocio: el nombre identifica al torneo entre los activos.
+    SELECT COUNT(*)
+      INTO v_duplicados
+      FROM torneos
+     WHERE is_active = 1
+       AND UPPER(TRIM(nombre)) = UPPER(v_nombre)
+       AND (p_id_torneo IS NULL OR p_id_torneo = 0 OR id_torneo <> p_id_torneo);
+
+    IF v_duplicados > 0 THEN
+        RAISE_APPLICATION_ERROR(-20065, 'Ya existe un torneo activo con ese nombre.');
+    END IF;
+
     IF p_id_torneo IS NULL OR p_id_torneo = 0 THEN
         INSERT INTO torneos (nombre, videojuego, fecha_inicio, estado, premio)
-        VALUES (p_nombre, p_videojuego, p_fecha_inicio, p_estado, p_premio)
+        VALUES (v_nombre, v_videojuego, p_fecha_inicio, v_estado, v_premio)
         RETURNING id_torneo INTO p_id_generado;
 
         p_mensaje := 'Torneo creado correctamente.';
     ELSE
         UPDATE torneos
-           SET nombre       = p_nombre,
-               videojuego   = p_videojuego,
+           SET nombre       = v_nombre,
+               videojuego   = v_videojuego,
                fecha_inicio = p_fecha_inicio,
-               estado       = p_estado,
-               premio       = p_premio
+               estado       = v_estado,
+               premio       = v_premio,
+               is_active    = 1
          WHERE id_torneo = p_id_torneo;
+
+        IF SQL%ROWCOUNT = 0 THEN
+            RAISE_APPLICATION_ERROR(-20066, 'No existe el torneo indicado.');
+        END IF;
 
         p_id_generado := p_id_torneo;
         p_mensaje := 'Torneo actualizado correctamente.';
     END IF;
     COMMIT;
 EXCEPTION
+    WHEN DUP_VAL_ON_INDEX THEN
+        ROLLBACK;
+        p_id_generado := NULL;
+        p_mensaje := 'Ya existe un torneo activo con ese nombre.';
+        RAISE_APPLICATION_ERROR(-20067, p_mensaje);
     WHEN OTHERS THEN
         ROLLBACK;
         p_id_generado := NULL;
+        IF SQLCODE BETWEEN -20999 AND -20000 THEN
+            p_mensaje := REGEXP_REPLACE(SQLERRM, '^ORA-[0-9]+: ', '');
+            RAISE;
+        END IF;
         p_mensaje := 'Ocurrió un error al guardar el torneo.';
         RAISE_APPLICATION_ERROR(-20011, p_mensaje);
 END;
@@ -241,6 +294,20 @@ BEGIN
     IF v_clase IS NULL OR LENGTH(v_clase) < 2 OR LENGTH(v_clase) > 50 THEN
         RAISE_APPLICATION_ERROR(-20042, 'La clase/rol debe tener entre 2 y 50 caracteres.');
     END IF;
+    -- Si no se indica imagen, se usa la imagen local correspondiente al rol.
+    IF v_imagen IS NULL THEN
+        v_imagen := CASE UPPER(v_clase)
+            WHEN 'DUELISTA'   THEN 'assets/personajes/duelista.svg'
+            WHEN 'CONTROLADOR' THEN 'assets/personajes/controlador.svg'
+            WHEN 'INICIADOR'  THEN 'assets/personajes/iniciador.svg'
+            WHEN 'CENTINELA'  THEN 'assets/personajes/centinela.svg'
+            WHEN 'TANQUE'     THEN 'assets/personajes/tanque.svg'
+            WHEN 'SOPORTE'    THEN 'assets/personajes/soporte.svg'
+            WHEN 'MAGO'       THEN 'assets/personajes/mago.svg'
+            ELSE NULL
+        END;
+    END IF;
+
     IF v_imagen IS NOT NULL
        AND (LENGTH(v_imagen) > 255
             OR NOT REGEXP_LIKE(v_imagen, '^(https?://|/|assets/)[^[:space:]]+$')) THEN
@@ -712,5 +779,45 @@ EXCEPTION
         END IF;
         p_mensaje := 'Ocurrió un error al reactivar el equipo.';
         RAISE_APPLICATION_ERROR(-20028, p_mensaje);
+END;
+/
+
+-- Eliminar (borrado lógico) un torneo. El trigger trg_torneos_cascade_inactive
+-- desactiva en cascada sus inscripciones, partidas y estadísticas.
+CREATE OR REPLACE PROCEDURE prc_desactivar_torneo (
+    p_id_torneo IN  NUMBER,
+    p_mensaje   OUT VARCHAR2
+) AS
+    v_existe NUMBER;
+BEGIN
+    SELECT COUNT(*)
+      INTO v_existe
+      FROM torneos
+     WHERE id_torneo = p_id_torneo;
+
+    IF v_existe = 0 THEN
+        RAISE_APPLICATION_ERROR(-20068, 'No existe el torneo indicado.');
+    END IF;
+
+    UPDATE torneos
+       SET is_active = 0
+     WHERE id_torneo = p_id_torneo
+       AND is_active = 1;
+
+    IF SQL%ROWCOUNT = 0 THEN
+        p_mensaje := 'El torneo ya estaba dado de baja.';
+    ELSE
+        p_mensaje := 'Torneo eliminado correctamente.';
+    END IF;
+    COMMIT;
+EXCEPTION
+    WHEN OTHERS THEN
+        ROLLBACK;
+        IF SQLCODE BETWEEN -20999 AND -20000 THEN
+            p_mensaje := REGEXP_REPLACE(SQLERRM, '^ORA-[0-9]+: ', '');
+            RAISE;
+        END IF;
+        p_mensaje := 'Ocurrió un error al eliminar el torneo.';
+        RAISE_APPLICATION_ERROR(-20069, p_mensaje);
 END;
 /

@@ -21,10 +21,10 @@ Para desarrollar sin Oracle, inicia el backend con `npm run demo` (modo `memory`
 | Sección | Funcionalidad | Objeto usado por la API |
 | --- | --- | --- |
 | Inicio | Tarjetas resumen, dona de estados de torneos, barras de puntos, mejores KDA y partidas recientes | `VW_TORNEOS`, `VW_POSICIONES`, `VW_PARTIDAS`, `VW_RANKING_JUGADORES` |
-| Torneos | Alta, edición y visualización de `updated_at` | `VW_TORNEOS` / `PRC_GUARDAR_TORNEO` |
+| Torneos | Alta, edición, baja lógica (sin nombres duplicados) y visualización de `updated_at` | `VW_TORNEOS` / `PRC_GUARDAR_TORNEO` / `PRC_DESACTIVAR_TORNEO` |
 | Equipos | Alta, edición, logo por *drag & drop*, baja lógica y panel de equipos dados de baja con **Reactivar** | `VW_EQUIPOS`, `VW_EQUIPOS_TODOS`, `PRC_GUARDAR_EQUIPO`, `PRC_DESACTIVAR_EQUIPO`, `PRC_REACTIVAR_EQUIPO` |
 | Jugadores | Alta y edición con selector de equipo y logo del club | `VW_JUGADORES` / `PRC_GUARDAR_JUGADOR` |
-| Personajes | Catálogo con alta y edición | `VW_PERSONAJES` / `PRC_GUARDAR_PERSONAJE` |
+| Personajes | Catálogo con alta y edición; imagen por rol o subida propia | `VW_PERSONAJES` / `PRC_GUARDAR_PERSONAJE` / `POST /api/personajes/imagen` |
 | Posiciones | Tabla filtrable por torneo con logos y gráfico de líderes | `VW_POSICIONES` |
 | Llaves | Bracket por rondas con logos, ganadores y campeón | `VW_PARTIDAS`, `VW_POSICIONES` |
 | Partidas | Creación de enfrentamientos y registro/corrección de marcador | `VW_PARTIDAS` / `PRC_CREAR_PARTIDA` / `PRC_REGISTRAR_RESULTADOS` |
@@ -46,6 +46,20 @@ Para desarrollar sin Oracle, inicia el backend con `npm run demo` (modo `memory`
 - Las rutas que empiezan por `/uploads/...` se resuelven contra el origen del
   backend; las rutas `assets/...` se resuelven contra el frontend.
 
+## Imágenes de personajes
+
+- Cada rol tiene su imagen SVG local en `frontend/assets/personajes/`:
+  `duelista.svg`, `controlador.svg`, `iniciador.svg`, `centinela.svg`,
+  `tanque.svg`, `soporte.svg` y `mago.svg`.
+- Al crear o editar un personaje sin indicar imagen, la base de datos asigna
+  automáticamente el SVG de su rol.
+- El formulario **Personajes → Nuevo/Editar** permite arrastrar una imagen propia
+  (o hacer clic para buscarla) con vista previa. El frontend la envía a
+  `POST /api/personajes/imagen`; el backend la valida y guarda en
+  `backend/uploads/personajes/`, persistiendo solo la ruta en `imagen_url`.
+- Las rutas `/uploads/...` se resuelven contra el origen del backend y las rutas
+  `assets/...` contra el frontend.
+
 ## Gráficos
 
 No se usan librerías externas: los gráficos son SVG/HTML/CSS generados por
@@ -64,15 +78,20 @@ No se usan librerías externas: los gráficos son SVG/HTML/CSS generados por
 2. En **Equipos**, crear/editar un equipo y **arrastrar una imagen** al recuadro de
    logo. Guardar y comprobar la vista previa y el logo en la tabla; el campo
    *Actualizado* cambia por el trigger `trg_equipos_updated`.
-3. En **Partidas**, registrar un resultado: se ejecuta `prc_registrar_resultados`
+3. En **Torneos**, intentar crear uno con un nombre ya existente para ver el rechazo
+   por duplicado. Luego pulsar **Eliminar** en otro torneo y comprobar que
+   desaparece junto con sus inscripciones, partidas y estadísticas.
+4. En **Personajes**, crear uno sin imagen (se asigna el SVG de su rol) y otro
+   arrastrando una imagen propia, que se guarda en `uploads/personajes/`.
+5. En **Partidas**, registrar un resultado: se ejecuta `prc_registrar_resultados`
    y la tabla de posiciones se recalcula. Volver a guardarlo para mostrar que no
    se duplican puntos.
-4. En **Posiciones**, filtrar por torneo para evidenciar el consumo de
+6. En **Posiciones**, filtrar por torneo para evidenciar el consumo de
    `vw_posiciones` y los logos.
-5. En **Estadísticas**, guardar una stat y mostrar el ranking/gráficos actualizados.
-6. En **Equipos**, desactivar un equipo y comprobar la cascada de baja lógica.
+7. En **Estadísticas**, guardar una stat y mostrar el ranking/gráficos actualizados.
+8. En **Equipos**, desactivar un equipo y comprobar la cascada de baja lógica.
    Luego usar **Reactivar** en el panel de bajas: el equipo y sus jugadores vuelven.
-7. Opcional: crear de nuevo un equipo con el mismo nombre y tag que uno dado de
+9. Opcional: crear de nuevo un equipo con el mismo nombre y tag que uno dado de
    baja para ver que se reactiva en lugar de duplicarse.
 
 ## Publicar el repositorio

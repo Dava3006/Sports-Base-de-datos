@@ -233,6 +233,74 @@ test('crear de nuevo un equipo dado de baja lo reactiva en lugar de duplicarlo',
   assert.equal(listado.cuerpo.datos.filter((e) => e.tag === 'RTQ').length, 1);
 });
 
+test('torneos: rechaza nombres repetidos y permite eliminarlos', async () => {
+  const datos = {
+    nombre: 'Torneo Único QA',
+    videojuego: 'Valorant',
+    fecha_inicio: '2026-12-20',
+    estado: 'PROGRAMADO',
+    premio: '$1,000 USD',
+  };
+
+  const creado = await peticion('/torneos', { method: 'POST', body: JSON.stringify(datos) });
+  assert.equal(creado.status, 201);
+  const id = creado.cuerpo.id;
+  assert.ok(id > 0);
+
+  const repetido = await peticion('/torneos', {
+    method: 'POST',
+    body: JSON.stringify({ ...datos, nombre: '  torneo único qa  ' }),
+  });
+  assert.equal(repetido.status, 400);
+  assert.match(repetido.cuerpo.mensaje, /existe un torneo activo/i);
+
+  // El mismo registro puede guardarse sin cambiar el nombre.
+  const actualizado = await peticion(`/torneos/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify({ ...datos, premio: '$1,500 USD' }),
+  });
+  assert.equal(actualizado.status, 200);
+
+  const baja = await peticion(`/torneos/${id}`, { method: 'DELETE' });
+  assert.equal(baja.status, 200);
+  assert.match(baja.cuerpo.mensaje, /eliminado/i);
+
+  const listado = await peticion('/torneos');
+  assert.equal(listado.cuerpo.datos.some((t) => t.id_torneo === id), false);
+
+  // Tras la baja lógica el nombre queda libre para un nuevo torneo.
+  const recreado = await peticion('/torneos', { method: 'POST', body: JSON.stringify(datos) });
+  assert.equal(recreado.status, 201);
+  assert.notEqual(recreado.cuerpo.id, id);
+});
+
+test('personajes: imagen por rol y subida a uploads/personajes', async () => {
+  const subida = await peticion('/personajes/imagen', {
+    method: 'POST',
+    body: JSON.stringify({ archivo: `data:image/png;base64,${PNG_1X1}`, nombre: 'personaje.png' }),
+  });
+  assert.equal(subida.status, 201);
+  assert.match(subida.cuerpo.url, /^\/uploads\/personajes\/[\w.-]+\.png$/);
+
+  const conImagen = await peticion('/personajes', {
+    method: 'POST',
+    body: JSON.stringify({ nombre: 'Personaje QA Imagen', clase_rol: 'Mago', imagen_url: subida.cuerpo.url }),
+  });
+  assert.equal(conImagen.status, 201);
+
+  const sinImagen = await peticion('/personajes', {
+    method: 'POST',
+    body: JSON.stringify({ nombre: 'Personaje QA Rol', clase_rol: 'Duelista' }),
+  });
+  assert.equal(sinImagen.status, 201);
+
+  const listado = await peticion('/personajes');
+  const guardado = listado.cuerpo.datos.find((p) => p.id_personaje === conImagen.cuerpo.id);
+  const porRol = listado.cuerpo.datos.find((p) => p.id_personaje === sinImagen.cuerpo.id);
+  assert.equal(guardado.imagen_url, subida.cuerpo.url);
+  assert.equal(porRol.imagen_url, 'assets/personajes/duelista.svg');
+});
+
 test('la validación devuelve 400 para datos inválidos', async () => {
   const equipo = await peticion('/equipos', {
     method: 'POST',

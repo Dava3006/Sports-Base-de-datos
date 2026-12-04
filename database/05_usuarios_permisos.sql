@@ -37,6 +37,7 @@ GRANT SELECT ON vw_ranking_jugadores TO tbd_proyecto_final;
 -- ÚNICAMENTE procedimientos (escrituras transaccionales)
 -- --------------------------------------------------------------------------
 GRANT EXECUTE ON prc_guardar_torneo          TO tbd_proyecto_final;
+GRANT EXECUTE ON prc_desactivar_torneo       TO tbd_proyecto_final;
 GRANT EXECUTE ON prc_guardar_equipo          TO tbd_proyecto_final;
 GRANT EXECUTE ON prc_guardar_jugador         TO tbd_proyecto_final;
 GRANT EXECUTE ON prc_guardar_personaje       TO tbd_proyecto_final;

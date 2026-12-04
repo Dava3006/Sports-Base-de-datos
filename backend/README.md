@@ -18,9 +18,9 @@ cp .env.example .env      # en Windows: copy .env.example .env
 npm start
 ```
 
-La API quedará en `http://localhost:3000/api`. Los logos subidos se sirven desde
-`http://localhost:3000/uploads/...` y la carpeta `uploads/equipos/` se crea
-automáticamente al arrancar.
+La API quedará en `http://localhost:3000/api`. Los logos e imágenes subidos se
+sirven desde `http://localhost:3000/uploads/...` y las carpetas
+`uploads/equipos/` y `uploads/personajes/` se crean automáticamente al arrancar.
 
 ### Modo desarrollo sin Oracle
 
@@ -34,8 +34,10 @@ npm run demo
 > ejecutarse con `DB_MODE=oracle` para comprobar el consumo real de vistas y procedimientos.
 
 El simulador reproduce las validaciones, la baja/reactivación en cascada, la
-reactivación automática al volver a crear un equipo y el orden de los listados de
-las vistas.
+reactivación automática al volver a crear un equipo, la baja lógica de torneos
+(con cascada a inscripciones, partidas y estadísticas), el rechazo de torneos
+duplicados, la imagen por rol de personajes y el orden de los listados de las
+vistas.
 
 ## Variables de entorno
 
@@ -64,7 +66,9 @@ las vistas.
 | GET | `/api/estadisticas?id_partida=1` | Estadísticas | `VW_ESTADISTICAS` |
 | GET | `/api/ranking` | Ranking agregado por KDA | `VW_RANKING_JUGADORES` |
 | POST | `/api/equipos/logo` | Subir logo (data URL base64) | Archivo en `uploads/equipos/` |
-| POST/PUT | `/api/torneos` | Crear / actualizar | `PRC_GUARDAR_TORNEO` |
+| POST | `/api/personajes/imagen` | Subir imagen de personaje (data URL base64) | Archivo en `uploads/personajes/` |
+| POST/PUT | `/api/torneos` | Crear / actualizar (sin nombres duplicados) | `PRC_GUARDAR_TORNEO` |
+| DELETE | `/api/torneos/:id` | Baja lógica en cascada | `PRC_DESACTIVAR_TORNEO` |
 | POST/PUT/DELETE | `/api/equipos` | Crear / actualizar / baja lógica | `PRC_GUARDAR_EQUIPO`, `PRC_DESACTIVAR_EQUIPO` |
 | POST | `/api/equipos/:id/reactivar` | Reactivar equipo y sus jugadores | `PRC_REACTIVAR_EQUIPO` |
 | POST/PUT | `/api/jugadores` | Crear / actualizar | `PRC_GUARDAR_JUGADOR` |
@@ -74,7 +78,7 @@ las vistas.
 | POST | `/api/partidas/:id/resultado` | Registrar marcador y posiciones | `PRC_REGISTRAR_RESULTADOS` |
 | POST | `/api/estadisticas` | Registrar estadística | `PRC_GUARDAR_ESTADISTICA` |
 
-## Subida de logos
+## Subida de logos e imágenes de personajes
 
 El frontend envía la imagen como *data URL* (`data:image/png;base64,...`) en un
 JSON, sin dependencias multipart:
@@ -83,15 +87,20 @@ JSON, sin dependencias multipart:
 { "archivo": "data:image/png;base64,...", "nombre": "logo.png" }
 ```
 
-El endpoint valida que los bytes correspondan realmente a PNG, JPG, WEBP o GIF
-(no confía en el encabezado declarado), limita el tamaño a **2 MB** y responde:
+Los endpoints `POST /api/equipos/logo` y `POST /api/personajes/imagen` validan que
+los bytes correspondan realmente a PNG, JPG, WEBP o GIF (no confían en el
+encabezado declarado), limitan el tamaño a **2 MB** y responden:
 
 ```json
 { "ok": true, "url": "/uploads/equipos/1712345678-abcdef123456.png", "bytes": 12345 }
 ```
 
-Esa ruta relativa es la que se guarda en `equipos.logo_url` (`VARCHAR2(255)`).
-El límite del body JSON es de 8 MB para permitir el base64 de una imagen de 2 MB.
+Esa ruta relativa es la que se guarda en `equipos.logo_url` o en
+`personajes.imagen_url` (`VARCHAR2(255)`). Los logos van a `uploads/equipos/` y las
+imágenes de personajes a `uploads/personajes/`. El límite del body JSON es de
+8 MB para permitir el base64 de una imagen de 2 MB. Si un personaje se guarda sin
+imagen, Oracle aplica por defecto el SVG local de su rol
+(`assets/personajes/*.svg`, servido por el frontend).
 
 ## Validaciones y reglas de negocio
 
@@ -108,6 +117,13 @@ El límite del body JSON es de 8 MB para permitir el base64 de una imagen de 2 M
   lugar de insertar un duplicado; sus jugadores vuelven a estar activos.
 - `DELETE /api/equipos/:id` es una baja lógica en cascada (equipo, jugadores e
   inscripciones), reversible con `POST /api/equipos/:id/reactivar`.
+- `prc_guardar_torneo` rechaza dos torneos activos con el mismo nombre (sin
+  distinguir mayúsculas ni espacios) con `ORA-20065`; tras la baja lógica el nombre
+  vuelve a estar disponible.
+- `DELETE /api/torneos/:id` da de baja el torneo y, en cascada, sus inscripciones,
+  partidas y estadísticas (`PRC_DESACTIVAR_TORNEO` + `trg_torneos_cascade_inactive`).
+- Los personajes sin imagen reciben la imagen SVG de su rol; si se envía una
+  imagen, se valida y se guarda en `uploads/personajes/`.
 
 ## Verificación de seguridad en Oracle
 
@@ -131,8 +147,9 @@ La suite cubre el flujo completo en modo `memory`: subida de logo con validació
 de bytes reales, creación de equipo/jugador, inscripción, partida, resultado sin
 doble conteo, estadística, baja y reactivación de equipo, reactivación al volver
 a crearlo, rechazo de estadísticas de jugadores ajenos y errores `400` por datos
-inválidos. También verifica que ninguna consulta del repositorio accede a tablas
-base ni usa DML directo.
+inválidos. También cubre torneos duplicados y su baja lógica, la subida de imágenes
+de personajes y la asignación de imagen por rol. Además verifica que ninguna
+consulta del repositorio accede a tablas base ni usa DML directo.
 
 ## Publicar el repositorio
 

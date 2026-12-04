@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Imagen del rol Tanque">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2b2109"/>
+      <stop offset="1" stop-color="#141004"/>
+    </linearGradient>
+    <linearGradient id="acc" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fde68a"/>
+      <stop offset="1" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="26" fill="url(#bg)"/>
+  <rect x="1.5" y="1.5" width="117" height="117" rx="24.5" fill="none" stroke="#4a3711"/>
+  <path d="M60 26 88 40v18c0 18-12 28-28 34-16-6-28-16-28-34V40Z" fill="url(#acc)" opacity=".16"/>
+  <path d="M60 30 84 42v16c0 15-10 24-24 30-14-6-24-15-24-30V42Z" fill="none" stroke="url(#acc)" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M60 42v24M48 54h24" stroke="#fde68a" stroke-width="4" stroke-linecap="round"/>
+  <path d="M45 74h30" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
+  <text x="60" y="107" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="800" letter-spacing="2" fill="#fde68a">TANQUE</text>
+</svg>

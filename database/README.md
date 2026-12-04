@@ -13,8 +13,8 @@ Organizados por orden de ejecución, tal como pide el entregable 3.
 | 0 (recomendado) | `00_limpieza.sql` | Borra objetos previos para reiniciar el esquema. |
 | 1 | `01_tablas.sql` | 7 tablas con PK, FK, UNIQUE, NOT NULL, CHECK y `created_at`, `updated_at`, `is_active`. |
 | 2 | `02_vistas.sql` | 9 vistas `VW_*` con JOIN, agregación, logos y filtro `is_active = 1`. |
-| 3 | `03_procedimientos.sql` | 10 procedimientos con IN/OUT, COMMIT/ROLLBACK y EXCEPTION. |
-| 4 | `04_triggers.sql` | 7 triggers de `updated_at` + 7 triggers de reglas de negocio/cascada/normalización. |
+| 3 | `03_procedimientos.sql` | 11 procedimientos con IN/OUT, COMMIT/ROLLBACK y EXCEPTION. |
+| 4 | `04_triggers.sql` | 7 triggers de `updated_at` + 8 triggers de reglas de negocio/cascada/normalización. |
 | 5 | `05_usuarios_permisos.sql` | Usuario `tbd_proyecto_final`: solo vistas y procedimientos. |
 | 6 | `06_datos_prueba.sql` | Datos semilla para la demo, con logos locales y un equipo dado de baja. |
 | 7 (opcional) | `07_verificacion.sql` | Consultas de comprobación de objetos, permisos, triggers y reactivación. |
@@ -45,13 +45,17 @@ vistas, procedimiento y triggers sin conflictos).
 ### Restricciones `CHECK` en tablas
 
 - **Torneos:** estado dentro de `PROGRAMADO`, `EN_CURSO`, `FINALIZADO`, `CANCELADO`;
-  longitud de nombre, videojuego y premio; `is_active` en `(0, 1)`.
+  longitud de nombre, videojuego y premio; `is_active` en `(0, 1)`. El índice
+  funcional `uk_torneos_nombre_activo` impide dos torneos activos con el mismo
+  nombre (comparado sin mayúsculas ni espacios); los dados de baja quedan fuera
+  del índice y liberan el nombre.
 - **Equipos:** nombre de 3 a 100 caracteres, tag `^[A-Z0-9]{2,15}$`, `is_active`
   en `(0, 1)` y `logo_url` limitada a 255 caracteres con prefijo permitido
   (`https://`, `http://`, `/` o `assets/`) y sin espacios.
 - **Jugadores:** nickname y rol con longitudes válidas; `is_active` en `(0, 1)`.
 - **Personajes:** nombre/clase con longitudes válidas, `imagen_url` con el mismo
-  criterio que `logo_url` y `is_active` en `(0, 1)`.
+  criterio que `logo_url` y `is_active` en `(0, 1)`. Si no se envía imagen,
+  `prc_guardar_personaje` asigna el SVG local del rol (`assets/personajes/*.svg`).
 - **Inscripciones:** `puntos_tabla`, `victorias` y `derrotas` entre 0 y 9999.
 - **Partidas:** equipos local/visitante distintos, ronda de 2 a 50 caracteres,
   puntos entre 0 y 999.
@@ -71,6 +75,11 @@ vistas, procedimiento y triggers sin conflictos).
   inactivos o ajenos a los equipos de la partida.
 - `trg_partidas_validas_equipos` valida los equipos de una partida y
   `trg_partidas_cascade_inactive` propaga la baja lógica de partidas.
+- `prc_guardar_torneo` valida los datos y rechaza nombres repetidos entre los
+  torneos activos (además del índice único, como respaldo).
+- `prc_desactivar_torneo` hace baja lógica del torneo; `trg_torneos_cascade_inactive`
+  desactiva sus inscripciones y partidas, y el trigger de partidas desactiva sus
+  estadísticas.
 
 ## Vistas y reactivación
 
@@ -88,13 +97,18 @@ vistas, procedimiento y triggers sin conflictos).
 
 `06_datos_prueba.sql` incluye torneos, equipos, jugadores, personajes, partidas y
 estadísticas coherentes con la demo. Los equipos usan rutas locales
-`assets/equipos/*.svg` (servidas por el frontend) y se incluye **Specters Legacy
-(SPC)** como equipo dado de baja para demostrar la reactivación.
+`assets/equipos/*.svg` (servidas por el frontend), los personajes usan
+`assets/personajes/*.svg` según su rol y se incluye **Specters Legacy (SPC)**
+como equipo dado de baja para demostrar la reactivación.
 
 ## mejoras respecto al script inicial
 
-- Se añadieron `vw_equipos`, `vw_equipos_todos`, `prc_reactivar_equipo` y los
-  triggers de normalización/reactivación/validación de estadísticas.
+- Se añadieron `vw_equipos`, `vw_equipos_todos`, `prc_reactivar_equipo`,
+  `prc_desactivar_torneo` y los triggers de normalización/reactivación/validación
+  de estadísticas y de baja lógica de torneos.
+- El índice `uk_torneos_nombre_activo` y las validaciones de `prc_guardar_torneo`
+  evitan torneos duplicados.
+- `prc_guardar_personaje` asigna la imagen local del rol cuando no se indica una.
 - Se expone `updated_at` y `logo_url` en las vistas para demostrar en vivo los
   triggers y los logos subidos.
 - La creación del usuario es reejecutable (si ya existe, se sincroniza la contraseña).

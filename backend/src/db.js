@@ -13,6 +13,7 @@ const config = require('./config');
 
 const PROCEDURES_PERMITIDAS = new Set([
   'PRC_GUARDAR_TORNEO',
+  'PRC_DESACTIVAR_TORNEO',
   'PRC_GUARDAR_EQUIPO',
   'PRC_GUARDAR_JUGADOR',
   'PRC_GUARDAR_PERSONAJE',

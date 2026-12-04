@@ -57,26 +57,37 @@ async function main() {
       }
     }
 
-    const procedimiento = await connection.execute(
-      `BEGIN
-         prc_guardar_torneo(
-           p_id_torneo => -1,
-           p_nombre => 'VERIFICACION',
-           p_videojuego => 'N/A',
-           p_fecha_inicio => DATE '2026-01-01',
-           p_estado => 'PROGRAMADO',
-           p_premio => 'N/A',
-           p_id_generado => :id,
-           p_mensaje => :mensaje
-         );
-       END;`,
-      {
-        id: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER },
-        mensaje: { dir: oracledb.BIND_OUT, type: oracledb.STRING },
+    // Se invoca con un id inexistente a propósito: el procedimiento debe
+    // ejecutarse y devolver un error de negocio controlado (ORA-20066), sin
+    // insertar ni modificar datos.
+    try {
+      await connection.execute(
+        `BEGIN
+           prc_guardar_torneo(
+             p_id_torneo => -1,
+             p_nombre => 'VERIFICACION',
+             p_videojuego => 'N/A',
+             p_fecha_inicio => DATE '2026-01-01',
+             p_estado => 'PROGRAMADO',
+             p_premio => 'N/A',
+             p_id_generado => :id,
+             p_mensaje => :mensaje
+           );
+         END;`,
+        {
+          id: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER },
+          mensaje: { dir: oracledb.BIND_OUT, type: oracledb.STRING },
+        }
+      );
+      console.log('[FALLO] Se esperaba un error controlado al usar un torneo inexistente.');
+      process.exitCode = 1;
+    } catch (error) {
+      if (String(error.message).includes('ORA-20066')) {
+        console.log('[OK] Procedimiento ejecutable con el usuario restringido (error de negocio controlado).');
+      } else {
+        throw error;
       }
-    );
-    console.log(`[OK] Procedimiento ejecutable con el usuario restringido: ${procedimiento.outBinds.mensaje}`);
-    // El procedimiento anterior solo actualiza un id inexistente (0 filas), no inserta datos.
+    }
 
     const invalidos = await connection.execute(
       "SELECT name FROM all_errors WHERE owner = SYS_CONTEXT('USERENV','CURRENT_SCHEMA')",

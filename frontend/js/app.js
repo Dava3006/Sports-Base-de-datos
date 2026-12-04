@@ -39,7 +39,8 @@
   const CRUD = {
     torneos: {
       entidad: 'torneos',
-      descripcion: 'Catálogo de torneos. El campo «Actualizado» evidencia el disparador trg_torneos_updated.',
+      descripcion: 'Catálogo de torneos. No se permiten nombres repetidos y la baja es lógica en cascada.',
+      eliminar: true,
       campos: [
         { name: 'nombre', label: 'Nombre del torneo', type: 'text', required: true, max: 100 },
         { name: 'videojuego', label: 'Videojuego', type: 'text', required: true, max: 100 },
@@ -88,7 +89,7 @@
       campos: [
         { name: 'nombre', label: 'Nombre', type: 'text', required: true, max: 80 },
         { name: 'clase_rol', label: 'Clase / rol', type: 'text', required: true, max: 50 },
-        { name: 'imagen_url', label: 'URL de imagen', type: 'text', opcional: true, max: 255 },
+        { name: 'imagen_url', label: 'Imagen del personaje', type: 'logo', destino: 'personajes', opcional: true },
       ],
       columnas: [
         { key: 'id_personaje', label: 'ID' },
@@ -294,22 +295,24 @@
 
     if (campo.type === 'logo') {
       const src = urlLogo(valor);
+      const esPersonaje = campo.destino === 'personajes';
+      const sustantivo = esPersonaje ? 'imagen' : 'logo';
       return `<div class="campo campo-logo">
         <label>${esc(campo.label)}</label>
-        <div class="dropzone${src ? ' con-imagen' : ''}" data-dropzone tabindex="0" role="button" aria-label="Subir logo del equipo">
+        <div class="dropzone${src ? ' con-imagen' : ''}" data-dropzone tabindex="0" role="button" aria-label="Subir ${sustantivo}">
           <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" data-file hidden />
           <div class="dropzone-preview" data-preview>
-            ${src ? `<img src="${esc(src)}" alt="Vista previa del logo" />` : '<span class="dropzone-vacio">Sin logo</span>'}
+            ${src ? `<img src="${esc(src)}" alt="Vista previa de la ${sustantivo}" />` : `<span class="dropzone-vacio">Sin ${sustantivo}</span>`}
           </div>
           <div class="dropzone-info">
-            <strong>Arrastra y suelta el logo</strong>
+            <strong>Arrastra y suelta la ${sustantivo}</strong>
             <span>o haz clic para buscar un archivo</span>
             <small>PNG, JPG, WEBP o GIF · máximo 2 MB</small>
             <small class="dropzone-nombre" data-nombre></small>
           </div>
         </div>
         <div class="dropzone-acciones">
-          <button type="button" class="btn btn-ghost btn-sm" data-quitar>Quitar logo</button>
+          <button type="button" class="btn btn-ghost btn-sm" data-quitar>Quitar ${sustantivo}</button>
         </div>
         <input type="hidden" name="${campo.name}" value="${esc(valor)}" />
         <small>La imagen se sube al backend y solo se guarda su ruta en la base de datos.</small>
@@ -332,14 +335,15 @@
     const preview = dropzone.querySelector('[data-preview]');
     const nombreEl = dropzone.querySelector('[data-nombre]');
     const quitar = modalForm.querySelector('[data-quitar]');
-    const oculto = modalForm.querySelector('[name="logo_url"]');
+    const oculto = dropzone.querySelector('input[type="hidden"]');
+    const sustantivo = oculto && oculto.name === 'imagen_url' ? 'imagen' : 'logo';
 
     const mostrarVacio = () => {
       archivoLogo = null;
       if (oculto) oculto.value = '';
       if (nombreEl) nombreEl.textContent = '';
       dropzone.classList.remove('con-imagen');
-      preview.innerHTML = '<span class="dropzone-vacio">Sin logo</span>';
+      preview.innerHTML = `<span class="dropzone-vacio">Sin ${sustantivo}</span>`;
     };
 
     const cargarArchivo = async (archivo) => {
@@ -349,12 +353,12 @@
         return;
       }
       if (archivo.size > 2 * 1024 * 1024) {
-        toast('El logo no puede superar los 2 MB.', 'error');
+        toast(`La ${sustantivo} no puede superar los 2 MB.`, 'error');
         return;
       }
       try {
         archivoLogo = await leerComoDataUrl(archivo);
-        preview.innerHTML = `<img src="${esc(archivoLogo)}" alt="Vista previa del logo" />`;
+        preview.innerHTML = `<img src="${esc(archivoLogo)}" alt="Vista previa de la ${sustantivo}" />`;
         nombreEl.textContent = `${archivo.name} · ${Math.max(1, Math.round(archivo.size / 1024))} KB`;
         dropzone.classList.add('con-imagen');
       } catch {
@@ -418,7 +422,9 @@
           if (campo.type === 'logo') {
             let valor = elemento ? elemento.value : null;
             if (archivoLogo) {
-              const subida = await window.api.subirLogo(archivoLogo, campo.name);
+              const subida = campo.destino === 'personajes'
+                ? await window.api.subirImagenPersonaje(archivoLogo, campo.name)
+                : await window.api.subirLogo(archivoLogo, campo.name);
               valor = subida.url;
             }
             datos[campo.name] = valor || null;
@@ -680,7 +686,10 @@
     contenido.innerHTML = cabecera(TITULOS[clave], cfg.descripcion, botonNuevo)
       + tabla(cfg.columnas, filas, (fila) => {
         const id = fila[Object.keys(fila)[0]];
-        return `<button class="btn btn-ghost btn-sm" data-accion="editar" data-id="${esc(id)}">Editar</button>`;
+        const eliminar = cfg.eliminar
+          ? `<button class="btn btn-danger btn-sm" data-accion="eliminar" data-id="${esc(id)}">Eliminar</button>`
+          : '';
+        return `<button class="btn btn-ghost btn-sm" data-accion="editar" data-id="${esc(id)}">Editar</button>${eliminar}`;
       });
 
     contenido.querySelector('[data-accion="nuevo"]').onclick = () => {
@@ -695,6 +704,21 @@
           (datos) => window.api.actualizar(cfg.entidad, boton.dataset.id, datos), 'Registro actualizado correctamente.');
       };
     });
+
+    if (cfg.eliminar) {
+      contenido.querySelectorAll('[data-accion="eliminar"]').forEach((boton) => {
+        boton.onclick = async () => {
+          if (!confirm('¿Eliminar este torneo? Se desactivarán sus inscripciones, partidas y estadísticas.')) return;
+          try {
+            const respuesta = await window.api.eliminar(cfg.entidad, boton.dataset.id);
+            toast(respuesta.mensaje, 'ok');
+            await recargar();
+          } catch (error) {
+            toast(error.message, 'error');
+          }
+        };
+      });
+    }
   }
 
   // -------------------------------------------------------------------------

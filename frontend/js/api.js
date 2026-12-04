@@ -42,6 +42,7 @@
     registrarResultado: (id, datos) => peticion(`/partidas/${id}/resultado`, { method: 'POST', body: JSON.stringify(datos) }),
     guardarEstadistica: (datos) => peticion('/estadisticas', { method: 'POST', body: JSON.stringify(datos) }),
     subirLogo: (archivo, nombre) => peticion('/equipos/logo', { method: 'POST', body: JSON.stringify({ archivo, nombre }) }),
+    subirImagenPersonaje: (archivo, nombre) => peticion('/personajes/imagen', { method: 'POST', body: JSON.stringify({ archivo, nombre }) }),
     listarEquiposTodos: () => peticion('/equipos/todos'),
     reactivarEquipo: (id) => peticion(`/equipos/${id}/reactivar`, { method: 'POST' }),
   };

@@ -11,7 +11,9 @@ const config = require('../config');
 const router = express.Router();
 
 const carpetaLogos = path.join(__dirname, '..', '..', 'uploads', 'equipos');
+const carpetaImagenesPersonajes = path.join(__dirname, '..', '..', 'uploads', 'personajes');
 fs.mkdirSync(carpetaLogos, { recursive: true });
+fs.mkdirSync(carpetaImagenesPersonajes, { recursive: true });
 
 const ESTADOS_VALIDOS = new Set(['PROGRAMADO', 'EN_CURSO', 'FINALIZADO', 'CANCELADO']);
 
@@ -94,6 +96,27 @@ function extensionImagen(buffer) {
     && buffer.subarray(0, 4).toString('ascii') === 'RIFF'
     && buffer.subarray(8, 12).toString('ascii') === 'WEBP') return 'webp';
   return null;
+}
+
+/**
+ * Decodifica una imagen enviada como data URL y valida sus bytes reales.
+ * Devuelve el buffer y la extensión permitida.
+ */
+function decodificarImagen(archivo, etiqueta = 'imagen') {
+  if (typeof archivo !== 'string' || !archivo.startsWith('data:')) {
+    throw new HttpError(400, `Selecciona una ${etiqueta} válida.`);
+  }
+
+  const coincidencia = archivo.match(/^data:image\/[a-z0-9.+-]+;base64,([A-Za-z0-9+/=\s]+)$/i);
+  if (!coincidencia) throw new HttpError(400, 'El archivo debe ser una imagen en base64.');
+
+  const buffer = Buffer.from(coincidencia[1].replace(/\s+/g, ''), 'base64');
+  if (!buffer.length) throw new HttpError(400, 'La imagen está vacía.');
+  if (buffer.length > 2 * 1024 * 1024) throw new HttpError(400, `La ${etiqueta} no puede superar los 2 MB.`);
+
+  const extension = extensionImagen(buffer);
+  if (!extension) throw new HttpError(400, 'Formato no permitido. Usa PNG, JPG, WEBP o GIF.');
+  return { buffer, extension };
 }
 
 function responder(res, resultado, codigo = 200) {
@@ -195,32 +218,40 @@ router.put('/torneos/:id', aceptar(async (req, res) => {
   responder(res, resultado);
 }));
 
+// Baja lógica del torneo. El procedimiento y los triggers desactivan en cascada
+// sus inscripciones, partidas y estadísticas.
+router.delete('/torneos/:id', aceptar(async (req, res) => {
+  const resultado = await repository.desactivarTorneo(asInt(req.params.id, 'id_torneo'));
+  responder(res, resultado);
+}));
+
 // ---------------------------------------------------------------------------
 // Subida de logo. El navegador envía la imagen como data URL (drag & drop),
 // el backend valida el formato real y guarda un archivo dentro de /uploads.
 // ---------------------------------------------------------------------------
 router.post('/equipos/logo', aceptar(async (req, res) => {
   const b = req.body || {};
-  const archivo = b.archivo;
-  if (typeof archivo !== 'string' || !archivo.startsWith('data:')) {
-    throw new HttpError(400, 'Selecciona una imagen válida para el logo.');
-  }
-
-  const coincidencia = archivo.match(/^data:image\/[a-z0-9.+-]+;base64,([A-Za-z0-9+/=\s]+)$/i);
-  if (!coincidencia) throw new HttpError(400, 'El archivo debe ser una imagen en base64.');
-
-  const buffer = Buffer.from(coincidencia[1].replace(/\s+/g, ''), 'base64');
-  if (!buffer.length) throw new HttpError(400, 'La imagen está vacía.');
-  if (buffer.length > 2 * 1024 * 1024) throw new HttpError(400, 'El logo no puede superar los 2 MB.');
-
-  const extension = extensionImagen(buffer);
-  if (!extension) throw new HttpError(400, 'Formato no permitido. Usa PNG, JPG, WEBP o GIF.');
-
+  const { buffer, extension } = decodificarImagen(b.archivo, 'logo');
   const nombreArchivo = `${Date.now()}-${crypto.randomBytes(6).toString('hex')}.${extension}`;
   await fs.promises.writeFile(path.join(carpetaLogos, nombreArchivo), buffer);
 
   responder(res, {
     url: `/uploads/equipos/${nombreArchivo}`,
+    nombre: asTexto(b.nombre, 'nombre', { requerido: false, maximo: 160 }),
+    bytes: buffer.length,
+  }, 201);
+}));
+
+// Las imágenes de personajes usan la misma validación de bytes reales y se
+// guardan en uploads/personajes; en Oracle solo persiste la ruta relativa.
+router.post('/personajes/imagen', aceptar(async (req, res) => {
+  const b = req.body || {};
+  const { buffer, extension } = decodificarImagen(b.archivo, 'imagen');
+  const nombreArchivo = `${Date.now()}-${crypto.randomBytes(6).toString('hex')}.${extension}`;
+  await fs.promises.writeFile(path.join(carpetaImagenesPersonajes, nombreArchivo), buffer);
+
+  responder(res, {
+    url: `/uploads/personajes/${nombreArchivo}`,
     nombre: asTexto(b.nombre, 'nombre', { requerido: false, maximo: 160 }),
     bytes: buffer.length,
   }, 201);

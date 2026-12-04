@@ -112,6 +112,12 @@ const repository = {
     }, SALIDA_ID_MENSAJE));
   },
 
+  async desactivarTorneo(id) {
+    return normalizar(await getDriver().executeProcedure('prc_desactivar_torneo', {
+      p_id_torneo: id,
+    }, SALIDA_MENSAJE));
+  },
+
   async guardarEquipo(datos) {
     return normalizar(await getDriver().executeProcedure('prc_guardar_equipo', {
       p_id_equipo: datos.id_equipo,

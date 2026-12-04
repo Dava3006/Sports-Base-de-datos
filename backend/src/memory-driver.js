@@ -11,6 +11,18 @@ const iso = (valor) => (valor ? new Date(valor).toISOString() : null);
 const activo = (fila) => fila.is_active !== 0;
 const siguienteId = (lista, campo) => Math.max(0, ...lista.map((f) => Number(f[campo]) || 0)) + 1;
 
+// Imagen local por rol. Debe coincidir con frontend/assets/personajes y con el
+// valor por defecto que aplica prc_guardar_personaje en Oracle.
+const IMAGENES_ROL = {
+  DUELISTA: 'assets/personajes/duelista.svg',
+  CONTROLADOR: 'assets/personajes/controlador.svg',
+  INICIADOR: 'assets/personajes/iniciador.svg',
+  CENTINELA: 'assets/personajes/centinela.svg',
+  TANQUE: 'assets/personajes/tanque.svg',
+  SOPORTE: 'assets/personajes/soporte.svg',
+  MAGO: 'assets/personajes/mago.svg',
+};
+
 // Reproduce los ORDER BY de repository.js para que la demo se comporte como Oracle.
 const porTexto = (campo, descendente = false) => (a, b) => {
   const comparacion = String(a[campo] ?? '').localeCompare(String(b[campo] ?? ''), 'es');
@@ -63,13 +75,13 @@ function crearEstado() {
       { id_jugador: 7, nickname: 'Rift', rol_principal: 'Mid', id_equipo: null, created_at: iso(), updated_at: iso(), is_active: 1 },
     ],
     personajes: [
-      { id_personaje: 1, nombre: 'Jett', clase_rol: 'Duelista', imagen_url: 'https://ejemplo.com/personajes/jett.png', created_at: iso(), updated_at: iso(), is_active: 1 },
-      { id_personaje: 2, nombre: 'Omen', clase_rol: 'Controlador', imagen_url: 'https://ejemplo.com/personajes/omen.png', created_at: iso(), updated_at: iso(), is_active: 1 },
-      { id_personaje: 3, nombre: 'Sova', clase_rol: 'Iniciador', imagen_url: 'https://ejemplo.com/personajes/sova.png', created_at: iso(), updated_at: iso(), is_active: 1 },
-      { id_personaje: 4, nombre: 'Cypher', clase_rol: 'Centinela', imagen_url: 'https://ejemplo.com/personajes/cypher.png', created_at: iso(), updated_at: iso(), is_active: 1 },
-      { id_personaje: 5, nombre: 'Reinhardt', clase_rol: 'Tanque', imagen_url: 'https://ejemplo.com/personajes/reinhardt.png', created_at: iso(), updated_at: iso(), is_active: 1 },
-      { id_personaje: 6, nombre: 'Mercy', clase_rol: 'Soporte', imagen_url: 'https://ejemplo.com/personajes/mercy.png', created_at: iso(), updated_at: iso(), is_active: 1 },
-      { id_personaje: 7, nombre: 'Ahri', clase_rol: 'Mago', imagen_url: 'https://ejemplo.com/personajes/ahri.png', created_at: iso(), updated_at: iso(), is_active: 1 },
+      { id_personaje: 1, nombre: 'Jett', clase_rol: 'Duelista', imagen_url: 'assets/personajes/duelista.svg', created_at: iso(), updated_at: iso(), is_active: 1 },
+      { id_personaje: 2, nombre: 'Omen', clase_rol: 'Controlador', imagen_url: 'assets/personajes/controlador.svg', created_at: iso(), updated_at: iso(), is_active: 1 },
+      { id_personaje: 3, nombre: 'Sova', clase_rol: 'Iniciador', imagen_url: 'assets/personajes/iniciador.svg', created_at: iso(), updated_at: iso(), is_active: 1 },
+      { id_personaje: 4, nombre: 'Cypher', clase_rol: 'Centinela', imagen_url: 'assets/personajes/centinela.svg', created_at: iso(), updated_at: iso(), is_active: 1 },
+      { id_personaje: 5, nombre: 'Reinhardt', clase_rol: 'Tanque', imagen_url: 'assets/personajes/tanque.svg', created_at: iso(), updated_at: iso(), is_active: 1 },
+      { id_personaje: 6, nombre: 'Mercy', clase_rol: 'Soporte', imagen_url: 'assets/personajes/soporte.svg', created_at: iso(), updated_at: iso(), is_active: 1 },
+      { id_personaje: 7, nombre: 'Ahri', clase_rol: 'Mago', imagen_url: 'assets/personajes/mago.svg', created_at: iso(), updated_at: iso(), is_active: 1 },
     ],
     inscripciones: [
       { id_torneo: 1, id_equipo: 1, puntos_tabla: 6, victorias: 2, derrotas: 0, created_at: iso(), updated_at: iso(), is_active: 1 },
@@ -236,6 +248,10 @@ function crearProcedimientos(estado) {
       if (!['PROGRAMADO', 'EN_CURSO', 'FINALIZADO', 'CANCELADO'].includes(estadoTorneo)) {
         throw fallo('Estado de torneo inválido.');
       }
+      const duplicado = estado.torneos.find((t) => activo(t)
+        && t.nombre.trim().toLowerCase() === nombre.toLowerCase()
+        && Number(t.id_torneo) !== Number(p.p_id_torneo || 0));
+      if (duplicado) throw fallo('Ya existe un torneo activo con ese nombre.');
       if (!p.p_id_torneo) {
         const id = siguienteId(estado.torneos, 'id_torneo');
         estado.torneos.push({
@@ -246,7 +262,7 @@ function crearProcedimientos(estado) {
       }
       const fila = buscarTorneo(p.p_id_torneo);
       if (!fila) throw fallo('No existe el torneo indicado.');
-      Object.assign(fila, { nombre, videojuego, fecha_inicio: p.p_fecha_inicio, estado: estadoTorneo, premio, updated_at: ahora() });
+      Object.assign(fila, { nombre, videojuego, fecha_inicio: p.p_fecha_inicio, estado: estadoTorneo, premio, is_active: 1, updated_at: ahora() });
       // Simula el trigger de cascada al cancelar un torneo.
       if (estadoTorneo === 'CANCELADO') {
         for (const i of estado.inscripciones) {
@@ -322,7 +338,9 @@ function crearProcedimientos(estado) {
     PRC_GUARDAR_PERSONAJE: (p) => {
       const nombre = String(p.p_nombre || '').trim();
       const clase = String(p.p_clase_rol || '').trim();
-      const imagen = p.p_imagen_url ? String(p.p_imagen_url).trim() : null;
+      const imagen = p.p_imagen_url
+        ? String(p.p_imagen_url).trim()
+        : IMAGENES_ROL[clase.toUpperCase()] || null;
       if (nombre.length < 2 || nombre.length > 80) throw fallo('El nombre del personaje debe tener entre 2 y 80 caracteres.');
       if (clase.length < 2 || clase.length > 50) throw fallo('La clase/rol debe tener entre 2 y 50 caracteres.');
       if (imagen && (imagen.length > 255 || !/^(https?:\/\/|\/|assets\/)/i.test(imagen))) {
@@ -465,6 +483,39 @@ function crearProcedimientos(estado) {
       // Simula el trigger de reactivación: sus jugadores vuelven con el equipo.
       reactivarJugadores(equipo.id_equipo);
       return ok('Equipo reactivado correctamente. Sus jugadores vuelven a estar activos.');
+    },
+
+    PRC_DESACTIVAR_TORNEO: (p) => {
+      const torneo = buscarTorneo(p.p_id_torneo);
+      if (!torneo) throw fallo('No existe el torneo indicado.');
+      if (!activo(torneo)) return ok('El torneo ya estaba dado de baja.');
+
+      torneo.is_active = 0;
+      torneo.updated_at = ahora();
+
+      // Simula trg_torneos_cascade_inactive: inscripciones, partidas y, por el
+      // trigger de partidas, sus estadísticas.
+      for (const i of estado.inscripciones) {
+        if (Number(i.id_torneo) === Number(torneo.id_torneo) && activo(i)) {
+          i.is_active = 0;
+          i.updated_at = ahora();
+        }
+      }
+      const partidasDesactivadas = new Set();
+      for (const partida of estado.partidas) {
+        if (Number(partida.id_torneo) === Number(torneo.id_torneo) && activo(partida)) {
+          partidasDesactivadas.add(Number(partida.id_partida));
+          partida.is_active = 0;
+          partida.updated_at = ahora();
+        }
+      }
+      for (const estadistica of estado.estadisticas) {
+        if (partidasDesactivadas.has(Number(estadistica.id_partida)) && activo(estadistica)) {
+          estadistica.is_active = 0;
+          estadistica.updated_at = ahora();
+        }
+      }
+      return ok('Torneo eliminado correctamente.');
     },
   };
 }
